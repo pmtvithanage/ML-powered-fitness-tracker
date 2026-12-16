@@ -137,11 +137,14 @@ def read_meta_motion(files):
 
 acc_df, gyro_df = read_meta_motion(files)
 
+
 # -----------------------------------------------------------------------
 # Merging datasets
 # -----------------------------------------------------------------------
 
-data_merged = pd.concat([acc_df.iloc[:, :3], gyro_df], axis=1, join="inner")
+data_merged = pd.concat([acc_df.iloc[:, :3], gyro_df], axis=1)
+
+
 
 
 data_merged.columns = [
