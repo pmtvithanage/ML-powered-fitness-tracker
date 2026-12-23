@@ -3,6 +3,7 @@ import numpy as np
 import matplotlib.pyplot as plt
 from DataTransformation import LowPassFilter, PrincipalComponentAnalysis
 from TemporalAbstraction import NumericalAbstraction
+from FrequencyAbstraction import FourierTransformation
 
 
 # --------------------------------------------------------------
@@ -135,11 +136,42 @@ for s in df_temporal["set"].unique():
 
 df_temporal = pd.concat(df_temporal_list)
 
+subset[["acc_y", "acc_y_temp_mean_ws_5", "acc_y_temp_std_ws_5"]].plot()
+subset[["gyro_y", "gyro_y_temp_mean_ws_5", "gyro_y_temp_std_ws_5"]].plot()
+
 # --------------------------------------------------------------
 # Frequency features
 # --------------------------------------------------------------
 
+df_feq = df_temporal.copy().reset_index()
+FreqAbs = FourierTransformation()
 
+fs = int(1000 / 200)
+ws = int(2000 / 200)
+
+df_feq = FreqAbs.abstract_frequency(df_feq, ["acc_y"], ws, fs)
+
+# visualize results
+subset = df_feq[df_feq["set"]==15]
+subset[["acc_y"]].plot()
+subset[
+    [
+        "acc_y_max_freq",
+        "acc_y_freq_weighted",
+        "acc_y_pse",
+        "acc_y_freq_0.0_Hz_ws_10",
+        "acc_y_freq_0.5_Hz_ws_10",
+    ]
+].plot()
+
+df_feq_list = []
+for s in df_feq["set"].unique():
+    print("Processing set: ", s)
+    subset = df_feq[df_feq["set"] == s].reset_index(drop=True).copy()
+    subset = FreqAbs.abstract_frequency(subset, predictor_columns, ws, fs)
+    df_feq_list.append(subset)
+
+df_feq = pd.concat(df_feq_list).set_index("epoch (ms)", drop=True)
 # --------------------------------------------------------------
 # Dealing with overlapping windows
 # --------------------------------------------------------------
